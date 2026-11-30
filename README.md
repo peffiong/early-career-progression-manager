@@ -7,7 +7,13 @@ A Power Platform proof of concept that replaces a spreadsheet-heavy early-career
 > **Platform:** Microsoft Power Platform
 
 ---
+## Application Preview
 
+![Early Career Progression Manager](docs/images/manager-list.png)
+
+*Manager-facing Power Apps experience for reviewing employee promotion eligibility and submitting nomination decisions.*
+
+---
 ## Overview
 
 The Early Career Progression Manager is a portfolio project inspired by a common HR operations challenge: managing promotion eligibility and manager nominations across a large employee population using spreadsheets.
@@ -103,23 +109,57 @@ The manager experience follows this workflow:
 
 ## Manager Experience
 
-### Employee Population
+The Canvas App provides managers with a focused view of their employee population and the information required to make promotion nomination decisions.
 
-The manager landing page filters the nomination population using the employee's manager email address.
+### Manager Employee List
 
-**Screenshot to add:** Manager employee list
+Managers select their name and see only employees assigned to them.
 
-### Nomination Detail
+The employee list highlights:
 
-Managers can select an employee to review eligibility information and submit a nomination decision.
+- contributor level;
+- time in grade;
+- promotion eligibility;
+- eligibility reason;
+- current nomination decision.
 
-**Screenshot to add:** Employee nomination detail screen
+![Manager employee list](docs/images/manager-list.png)
 
-### Eligibility Exception
+*Manager landing page showing employee eligibility, time in grade, and nomination status.*
 
-Managers may nominate an employee who does not meet the standard eligibility criteria, but the application requires supporting comments and flags the nomination as an exception.
+### Nomination Review
 
-**Screenshot to add:** Eligibility exception validation
+Managers can open an employee record to review promotion eligibility and submit a nomination decision.
+
+The nomination screen displays the employee's:
+
+- current role;
+- contributor level;
+- time in grade;
+- promotion eligibility;
+- manager decision;
+- supporting comments.
+
+![Employee nomination detail](docs/images/nomination-detail.png)
+
+*Nomination review for an eligible employee selected for promotion consideration.*
+
+### Eligibility Exception Handling
+
+Eligibility does not act as a hard stop.
+
+A manager may nominate an employee who does not meet the standard eligibility criteria, but the application treats the nomination as an exception.
+
+When an ineligible employee is nominated:
+
+- the application identifies the nomination as an eligibility exception;
+- supporting manager comments become required;
+- submission is blocked until justification is provided;
+- the nomination is flagged for later review.
+
+![Eligibility exception validation](docs/images/exception-validation.png)
+
+*Validation shown when a manager attempts to nominate an ineligible employee without providing the required justification.*
 
 ---
 
