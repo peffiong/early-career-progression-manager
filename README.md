@@ -1,28 +1,41 @@
 # Early Career Progression Manager
 
-A Power Platform proof of concept that replaces a spreadsheet-heavy early-career promotion nomination process with a structured workflow using **Power Apps, Power Automate, and Microsoft Dataverse**.
+A Microsoft Power Platform proof of concept that replaces a spreadsheet-heavy early-career promotion nomination process with a structured workflow using **Power Apps, Power Automate, and Microsoft Dataverse**.
 
 > **Project status:** Proof of concept  
 > **Data:** 100% synthetic employee and compensation data  
 > **Platform:** Microsoft Power Platform
 
 ---
+
 ## Application Preview
 
 ![Early Career Progression Manager](docs/images/manager-list.png)
 
-*Manager-facing Power Apps experience for reviewing employee promotion eligibility and submitting nomination decisions.*
+*Manager-facing Power Apps experience for reviewing employee promotion eligibility and nomination status.*
 
 ---
+
 ## Overview
 
-The Early Career Progression Manager is a portfolio project inspired by a common HR operations challenge: managing promotion eligibility and manager nominations across a large employee population using spreadsheets.
+The Early Career Progression Manager is a portfolio project inspired by a common HR operations challenge: managing promotion eligibility, manager nominations, compensation recommendations, and policy exceptions across an employee population using spreadsheets.
 
-The proof of concept demonstrates how Microsoft Power Platform can be used to centralize employee snapshot data, calculate promotion eligibility, provide managers with a focused nomination experience, enforce exception rules, and store decisions in a structured data model.
+The proof of concept demonstrates how Microsoft Power Platform can be used to:
 
-The current POC supports an end-to-end manager nomination workflow:
+- centralize employee snapshot data;
+- calculate time in grade automatically;
+- evaluate promotion eligibility;
+- provide managers with a focused nomination experience;
+- enforce eligibility-exception controls;
+- determine proposed progression roles;
+- calculate promotion compensation recommendations;
+- apply an 80% compa-ratio floor;
+- flag unusually large increases for leadership review;
+- store manager decisions in a structured Dataverse model.
 
-**Employee Snapshot → TIG Calculation → Eligibility Evaluation → Manager Review → Nomination Decision → Exception Handling → Dataverse**
+The current POC supports the following end-to-end workflow:
+
+**Employee Snapshot → TIG Calculation → Eligibility Evaluation → Manager Review → Nomination Decision → Compensation Recommendation → Exception Handling → Dataverse**
 
 ---
 
@@ -36,17 +49,21 @@ A spreadsheet-based promotion process can require HR teams to:
 - distribute employee populations to managers;
 - collect nomination decisions and comments;
 - identify policy exceptions;
-- consolidate manager responses for HR and compensation review.
+- calculate promotion increases;
+- compare salaries against new-role pay ranges;
+- identify unusually large compensation recommendations;
+- consolidate manager responses for HR, compensation, and leadership review.
 
 This approach can introduce several challenges:
 
 - duplicated or inconsistent calculations;
 - manual consolidation work;
-- difficult auditability;
 - version-control issues;
 - limited workflow visibility;
-- risk of managers editing data outside their population;
-- difficulty identifying exceptions consistently.
+- difficult auditability;
+- inconsistent exception handling;
+- risk of incorrect compensation calculations;
+- difficulty tracing a decision back to the data and business rules used at the time.
 
 The goal of this project was to demonstrate how that process could be redesigned as a structured Power Platform application.
 
@@ -58,12 +75,12 @@ The solution uses four primary components:
 
 | Component | Purpose |
 |---|---|
-| Microsoft Dataverse | Stores employee snapshots, promotion cycles, job architecture, pay ranges, nominations, and reference data |
-| Power Automate | Initializes employee references and calculates time-in-grade and promotion eligibility |
-| Power Apps | Provides managers with an interface to review employees and submit nomination decisions |
-| GitHub | Documents the architecture, business rules, screenshots, and design decisions for the portfolio project |
+| Microsoft Dataverse | Stores employee snapshots, program cycles, job architecture, country budgets, pay ranges, nominations, and reference data |
+| Power Automate | Initializes employee references and calculates time in grade and promotion eligibility |
+| Power Apps | Provides managers with an interface to review employees, submit nomination decisions, manage eligibility exceptions, and preview promotion compensation recommendations |
+| GitHub | Documents the architecture, business rules, screenshots, design decisions, and future-state roadmap |
 
-The application uses synthetic employee data so that no proprietary or personally identifiable employee information is included.
+The application uses synthetic employee and compensation data so that no proprietary or personally identifiable employee information is included.
 
 ---
 
@@ -74,7 +91,9 @@ The current proof of concept includes:
 - cycle-specific employee snapshots;
 - job architecture reference data;
 - country budget reference data;
-- time-in-grade calculation;
+- pay-range reference data;
+- time-in-grade start-date calculation;
+- completed time-in-grade month calculation;
 - time-in-grade grouping;
 - promotion eligibility calculation;
 - eligibility reason generation;
@@ -83,27 +102,41 @@ The current proof of concept includes:
 - manager comments;
 - ineligible-employee exception handling;
 - required justification for eligibility exceptions;
+- proposed-job determination using explicit job architecture;
+- country-specific focal budget lookup;
+- default promotion increase calculation;
+- target-job pay-range lookup;
+- 80% compa-ratio floor calculation;
+- compensation recommendation calculation;
+- projected new salary;
+- projected new compa-ratio;
+- compensation recommendations displayed only when an employee is nominated;
+- leadership-approval flag for recommended increases above 25%;
 - structured nomination records stored in Dataverse.
 
 ---
 
-## Demo Workflow
+## Project Outcomes
 
-The manager experience follows this workflow:
+The proof of concept demonstrates how a spreadsheet-driven promotion process can be converted into a structured Power Platform workflow.
 
-1. A manager is selected in the Power Apps interface.
-2. The application displays employees assigned to that manager.
-3. The manager can review each employee's:
-   - current role;
-   - contributor level;
-   - time in grade;
-   - promotion eligibility;
-   - eligibility reason.
-4. The manager selects either **Nominate** or **Do Not Nominate**.
-5. The manager can provide supporting comments.
-6. If an ineligible employee is nominated, comments are required.
-7. The nomination is automatically flagged as an **Eligibility Exception**.
-8. The completed decision is saved to Dataverse.
+The current implementation:
+
+- processes a synthetic population of 24 employee snapshots;
+- calculates time in grade automatically;
+- evaluates promotion eligibility using contributor-level and performance rules;
+- provides managers with a filtered employee population;
+- records Pending, Nominate, and Do Not Nominate decisions;
+- requires justification when an ineligible employee is nominated;
+- determines the employee's proposed progression role using explicit job architecture;
+- combines country focal budgets and target-job pay ranges to generate compensation recommendations;
+- applies an 80% compa-ratio floor when the standard promotion increase is insufficient;
+- calculates projected new salary and new compa-ratio;
+- flags recommended increases above 25% for leadership approval;
+- stores manager decisions and exception indicators in Dataverse;
+- separates reference data, employee snapshots, and nomination transactions into distinct data entities.
+
+The project reduces reliance on manual spreadsheet formulas and demonstrates how HR business rules can be translated into reusable application and automation logic.
 
 ---
 
@@ -127,39 +160,52 @@ The employee list highlights:
 
 *Manager landing page showing employee eligibility, time in grade, and nomination status.*
 
-### Nomination Review
+### Standard Nomination and Compensation Preview
 
-Managers can open an employee record to review promotion eligibility and submit a nomination decision.
+When a manager selects **Nominate**, the application displays a compensation recommendation for the employee.
 
-The nomination screen displays the employee's:
+The compensation preview includes:
 
-- current role;
-- contributor level;
-- time in grade;
-- promotion eligibility;
-- manager decision;
-- supporting comments.
+- proposed progression role;
+- country focal budget;
+- default promotion increase;
+- increase required to reach the 80% compa-ratio floor;
+- recommended promotion increase;
+- projected new local salary;
+- projected new compa-ratio;
+- leadership-approval warning when the recommendation exceeds 25%.
 
-![Employee nomination detail](docs/images/nomination-detail.png)
+![Standard nomination with compensation preview](docs/images/compensation-standard-nomination.png)
 
-*Nomination review for an eligible employee selected for promotion consideration.*
+*Eligible employee nomination showing a compensation recommendation based on country budget, target-role pay range, and compa-ratio rules.*
 
-### Eligibility Exception Handling
+### Compensation Preview Trigger
+
+Compensation details are only displayed when the manager selects **Nominate**.
+
+When the manager decision remains **Pending** or is changed to **Do Not Nominate**, the compensation recommendation is not shown because no promotion compensation decision is required.
+
+![Pending nomination without compensation details](docs/images/compensation-pending.png)
+
+*Pending nomination demonstrating that compensation recommendation details are only surfaced when the manager chooses to nominate the employee.*
+
+### Eligibility Exception and Compensation Review
 
 Eligibility does not act as a hard stop.
 
-A manager may nominate an employee who does not meet the standard eligibility criteria, but the application treats the nomination as an exception.
+A manager may nominate an employee who does not meet the standard promotion eligibility criteria.
 
-When an ineligible employee is nominated:
+In this scenario, the application:
 
-- the application identifies the nomination as an eligibility exception;
-- supporting manager comments become required;
-- submission is blocked until justification is provided;
-- the nomination is flagged for later review.
+- identifies the nomination as an eligibility exception;
+- requires supporting manager comments;
+- calculates the proposed compensation recommendation;
+- applies the 80% compa-ratio floor where necessary;
+- flags recommended increases above 25% for leadership approval.
 
-![Eligibility exception validation](docs/images/exception-validation.png)
+![Eligibility exception with compensation preview](docs/images/exception-compensation.png)
 
-*Validation shown when a manager attempts to nominate an ineligible employee without providing the required justification.*
+*Ineligible employee nomination showing required exception justification, compensation recommendation, compa-ratio adjustment, and leadership-approval flag.*
 
 ---
 
@@ -176,11 +222,28 @@ flowchart LR
     E --> F[Eligibility Engine]
 
     F --> B
+
     B --> G[Power Apps Manager Experience]
 
     G --> H[Manager Decision]
-    H --> I[Exception Validation]
-    I --> B
+
+    H --> I{Nominate?}
+
+    I -- No --> B
+    I -- Yes --> J[Compensation Preview]
+
+    J --> K[Proposed Job]
+    J --> L[Country Budget]
+    J --> M[Target Pay Range]
+
+    K --> N[Recommended Increase]
+    L --> N
+    M --> N
+
+    N --> O[80% Compa-Ratio Check]
+    O --> P[Leadership Flag if >25%]
+
+    P --> B
 ```
 
 ---
@@ -214,16 +277,17 @@ Key information includes:
 - compensation information;
 - service date;
 - last promotion date;
-- career track change date;
+- career-track change date;
 - performance grouping;
 - TIG start date;
 - time in grade;
+- TIG group;
 - eligibility result;
 - eligibility reason.
 
 ### Job Architecture
 
-Stores valid job progressions.
+Stores valid job-progression relationships.
 
 Instead of assuming that a promotion can be calculated using a formula such as `Job Code + 1`, the POC explicitly maps jobs to their next progression role.
 
@@ -231,15 +295,24 @@ This supports non-sequential job codes and makes career progression rules easier
 
 ### Country Budget
 
-Stores country-specific focal budget percentages used as reference data for future compensation calculations.
+Stores country-specific focal budget percentages used when generating compensation recommendations.
 
 ### Pay Range
 
-Stores compensation ranges by job and compensation area.
+Stores target-job compensation ranges by:
+
+- job;
+- compensation area;
+- currency;
+- minimum point;
+- midpoint;
+- maximum point.
+
+The midpoint is used in the compa-ratio calculation for the proposed promotion role.
 
 ### Nomination
 
-Stores manager decisions and workflow information separately from the employee snapshot.
+Stores manager decisions and workflow information separately from the Employee Snapshot.
 
 Examples include:
 
@@ -247,7 +320,14 @@ Examples include:
 - manager comments;
 - eligibility exception flag;
 - proposed job;
-- compensation fields;
+- proposed job level;
+- focal budget;
+- default increase;
+- new midpoint;
+- recommended increase;
+- projected new salary;
+- projected new compa-ratio;
+- compensation exception indicators;
 - workflow status;
 - reviewer information.
 
@@ -265,9 +345,9 @@ The TIG start date is determined using the most recent applicable date from:
 - Last Promotion Date;
 - Career Track Change Date.
 
-The Adjusted Service Date is retained for reference but is not used in the TIG calculation.
+Adjusted Service Date is retained for reference but is not used in the TIG calculation.
 
-### Contributor Level Requirements
+### Contributor-Level Requirements
 
 | Contributor Level | Minimum TIG |
 |---|---:|
@@ -310,9 +390,147 @@ then the application:
 
 - requires manager comments;
 - allows the manager to proceed after justification is provided;
-- sets **Is Eligibility Exception = Yes**.
+- sets the nomination as an eligibility exception.
 
 This design preserves manager judgment while making exceptions visible for later HR review.
+
+---
+
+## Compensation Recommendation Preview
+
+The proof of concept includes a conditional compensation recommendation preview for employees selected for promotion.
+
+Compensation calculations become relevant only when the manager chooses **Nominate**.
+
+For Pending or Do Not Nominate decisions, compensation details are not displayed.
+
+When a nomination is selected, the application combines:
+
+- employee compensation data;
+- country focal budgets;
+- proposed job architecture;
+- target-job pay ranges;
+
+to produce a recommended promotion increase.
+
+---
+
+### Proposed Job
+
+The employee's proposed promotion role is determined using the **Next Job** relationship in the Job Architecture table.
+
+This avoids assuming that promotion job codes are sequential and allows progression paths to be explicitly maintained.
+
+---
+
+### Country Focal Budget
+
+Each country is assigned a focal promotion budget.
+
+Example:
+
+```text
+Country Focal Budget = 3.0%
+```
+
+---
+
+### Default Promotion Increase
+
+The default promotion increase is calculated as:
+
+```text
+Default Increase = 1.5 × Country Focal Budget
+```
+
+For example:
+
+```text
+3.0% × 1.5 = 4.5%
+```
+
+---
+
+### 80% Compa-Ratio Floor
+
+The solution evaluates whether the default promotion increase would leave the employee below an 80% compa-ratio against the midpoint of the proposed role.
+
+The increase required to reach the 80% threshold is calculated as:
+
+```text
+Required Increase =
+((Target Job Midpoint × 80%) / Current Salary) - 1
+```
+
+If the employee already meets or exceeds the threshold, the required increase is treated as zero.
+
+---
+
+### Recommended Increase
+
+The recommendation is the greater of:
+
+```text
+Default Promotion Increase
+```
+
+or:
+
+```text
+Increase Required to Reach 80% Compa-Ratio
+```
+
+In formula form:
+
+```text
+Recommended Increase =
+MAX(
+    Default Promotion Increase,
+    Increase Required for 80% CR
+)
+```
+
+This ensures that the recommended promotion increase does not leave the promoted employee below the defined compa-ratio floor.
+
+---
+
+### Projected New Salary
+
+Projected salary is calculated as:
+
+```text
+New Salary =
+Current Salary × (1 + Recommended Increase)
+```
+
+The application displays the result in the employee's local currency.
+
+---
+
+### New Compa-Ratio
+
+The projected compa-ratio is calculated as:
+
+```text
+New Compa-Ratio =
+New Salary / Target Job Midpoint
+```
+
+This allows the manager to see how the recommended promotion salary compares with the midpoint of the new role.
+
+---
+
+### Leadership Approval Exception
+
+If the recommended increase exceeds 25%, the application displays:
+
+**Leadership approval required — recommended increase exceeds 25%**
+
+The application does not silently cap or suppress the recommendation.
+
+Instead, the exception remains visible for downstream review.
+
+The compensation preview is currently advisory and does not implement the full downstream compensation or leadership approval workflow.
 
 ---
 
@@ -339,7 +557,7 @@ A separate seed flow creates one Nomination record for each employee snapshot fo
 
 ## Power Apps
 
-The Canvas App currently contains two primary screens.
+The Canvas App contains two primary screens.
 
 ### Manager List
 
@@ -354,14 +572,16 @@ The gallery provides visibility into:
 - eligibility reason;
 - current manager decision.
 
-### Nomination Detail
+### Nomination Review
 
 The nomination detail screen allows the manager to:
 
 - review employee information;
 - review promotion eligibility;
-- select **Nominate** or **Do Not Nominate**;
+- select Nominate or Do Not Nominate;
 - provide supporting comments;
+- review compensation recommendations when Nominate is selected;
+- view compensation exceptions;
 - save the decision to Dataverse.
 
 The application also validates eligibility exceptions before submission.
@@ -378,11 +598,16 @@ The test population intentionally contains different scenarios, including:
 - employees above and below TIG thresholds;
 - eligible and ineligible performance groupings;
 - multiple countries;
+- different compensation areas;
 - different salary positions;
 - different job families;
+- different focal budgets;
+- compensation recommendations requiring an 80% compa-ratio adjustment;
+- compensation recommendations above 25%;
+- standard nominations;
 - eligibility exceptions.
 
-No real employee data is included in this repository.
+No real employee or employer data is included in this repository.
 
 ---
 
@@ -411,7 +636,7 @@ This preserves the context used when a promotion decision was made.
 
 Manager decisions are stored separately from Employee Snapshot records.
 
-This separates source employee information from workflow transactions and provides a cleaner structure for future review stages.
+This separates source employee information from workflow transactions and provides a cleaner structure for future HR, Compensation, and Leadership review stages.
 
 ### Explicit Job Progression Mapping
 
@@ -431,6 +656,24 @@ An ineligible employee can still be nominated.
 
 The system requires justification and records the nomination as an exception instead of preventing the business from proceeding.
 
+### Conditional Compensation Preview
+
+Compensation recommendations are displayed only when the manager selects Nominate.
+
+This keeps the manager experience focused and avoids presenting compensation information for employees who are not being considered for promotion.
+
+### Compa-Ratio Protection
+
+The recommendation logic compares the standard promotion increase against the increase required to reach an 80% compa-ratio in the proposed role.
+
+The higher value becomes the recommendation.
+
+### Visible Leadership Exceptions
+
+Recommended increases above 25% are not automatically capped.
+
+Instead, the application surfaces a leadership-approval warning so the exception remains visible for downstream review.
+
 ---
 
 ## Current Scope
@@ -440,12 +683,15 @@ The current version is intentionally a proof of concept rather than a production
 The POC focuses on demonstrating:
 
 - structured HR data;
-- automated business rules;
-- a usable manager workflow;
+- automated eligibility rules;
+- a manager nomination workflow;
 - exception controls;
+- job-progression logic;
+- compensation recommendation logic;
+- compa-ratio protection;
 - Dataverse persistence.
 
-Production deployment would require additional work around security, integrations, governance, testing, and operational support.
+Production deployment would require additional work around security, integrations, governance, testing, approval workflows, and operational support.
 
 ---
 
@@ -453,20 +699,17 @@ Production deployment would require additional work around security, integration
 
 Potential future enhancements include:
 
-- compensation recommendation calculations;
-- automatic proposed-job determination;
-- pay-range lookup;
-- country focal budget calculations;
-- 80% compa-ratio minimum logic;
-- increases greater than 25% leadership approval flag;
-- HR Advisor review;
-- Compensation review;
-- Leadership approval;
-- Power BI reporting;
-- role-based Dataverse security;
+- editable compensation recommendations with controlled override functionality;
+- HR Advisor review workflow;
+- Compensation review workflow;
+- Leadership approval workflow;
 - automated notifications;
-- HRIS integration;
-- production-grade data ingestion and upsert logic.
+- Power BI reporting and workforce analytics;
+- role-based Dataverse security;
+- production-grade data ingestion and upsert logic;
+- HRIS and payroll integration;
+- audit history and approval timestamps;
+- configurable compensation policies by cycle or geography.
 
 ---
 
@@ -477,15 +720,42 @@ The project demonstrates the ability to translate a spreadsheet-based HR process
 Key skills demonstrated include:
 
 - business-process analysis;
-- data modeling;
+- HR data modeling;
 - Dataverse configuration;
 - Power Automate development;
 - Power Fx;
 - Canvas App development;
-- business-rule automation;
+- promotion eligibility modeling;
+- compensation logic;
+- compa-ratio calculations;
 - exception handling;
+- workflow design;
 - synthetic data design;
 - solution documentation.
+
+---
+
+## Project Structure
+
+```text
+early-career-progression-manager/
+│
+├── README.md
+│
+├── docs/
+│   └── images/
+│       ├── manager-list.png
+│       ├── compensation-standard-nomination.png
+│       ├── compensation-pending.png
+│       └── exception-compensation.png
+│
+└── sample-data/
+    └── README.md
+```
+
+The repository currently focuses on solution documentation and demonstration assets.
+
+All screenshots and examples use synthetic employee data.
 
 ---
 
@@ -493,6 +763,6 @@ Key skills demonstrated include:
 
 This repository is a portfolio demonstration.
 
-All employee names, IDs, salaries, organizational structures, job information, and business data used in the demonstration are fictional and synthetic.
+All employee names, IDs, salaries, organizational structures, job information, compensation values, and business data used in the demonstration are fictional and synthetic.
 
 No confidential employer data or personally identifiable employee information is included.
