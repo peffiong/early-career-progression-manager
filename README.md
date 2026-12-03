@@ -734,6 +734,15 @@ Key skills demonstrated include:
 - solution documentation.
 
 ---
+## Downloadable Solution
+
+The unmanaged Power Platform solution is included in this repository for technical review and demonstration.
+
+[View the solution package](solution/)
+
+The package contains the Canvas App, Power Automate flows, Dataverse schema, relationships, Choices, and connection-reference configuration used by the proof of concept.
+
+> Running the application requires a Microsoft Power Platform environment with Dataverse and appropriate permissions. Synthetic demonstration records are not embedded in the solution and must be loaded separately.
 
 ## Project Structure
 
