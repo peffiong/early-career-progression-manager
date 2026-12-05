@@ -4,7 +4,9 @@ This folder contains the unmanaged Microsoft Power Platform solution for the Ear
 
 ## Package
 
-`EarlyCareerProgressionManager_1_0_0_2.zip`
+[Download the Power Platform solution](EarlyCareerProgressionManager_1_0_0_2.zip)
+
+The solution includes:
 
 The solution includes:
 
